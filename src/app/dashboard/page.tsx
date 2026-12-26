@@ -28,7 +28,7 @@ export default function Dashboard() {
           {agents.map((a) => <div key={a.id} className="panel">
             <div className="flex justify-between"><h3>{a.name}</h3><span className={`text-sm ${a.status === "Working" ? "text-accent" : "text-muted"}`}>{a.status}</span></div>
             <p className="my-3 text-sm text-muted">{a.task}</p>
-            <Link href="/dashboard/agents" className="text-sm text-accent hover:underline">Open agents</Link>
+            <Link href={`/dashboard/agents/${a.id}`} className="text-sm text-accent hover:underline">Open workspace</Link>
           </div>)}
         </div>
       </section>
