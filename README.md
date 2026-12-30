@@ -4,3 +4,9 @@ Frontend milestone 1, most of 2, mock versions of 3 to 6, plus the other screens
     npm install
     npm run dev      # http://localhost:3000
     npm run typecheck && npm run build
+
+## Backend (second terminal)
+    cd backend
+    python -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt     # macOS/Linux: .venv/bin/python
+    .venv\Scripts\python -m uvicorn app.main:app --port 8000

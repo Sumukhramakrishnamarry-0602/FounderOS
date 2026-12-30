@@ -23,6 +23,8 @@ export default function CommandCenter() {
       setChats(raw.map((c) => ({ ...c, turns: c.turns.map((t) => (t.status === "running" ? { ...t, status: "cancelled" } : t)) })));
       setActive(raw[0]?.id ?? null);
       setLoaded(true);
+      const pending = sessionStorage.getItem("pendingObjective");
+      if (pending) { setInput(pending); sessionStorage.removeItem("pendingObjective"); }
     } catch { setWarning("Saved history could not be read, so new changes will not be saved."); }
     return () => abort.current?.abort();
   }, []);

@@ -1,6 +1,23 @@
 @import "tailwindcss";
-@theme{--color-bg:#101311;--color-surface:#181e1a;--color-raised:#27342c;--color-accent:#a5c5ac;--color-ink:#f4f6f4;--color-muted:#929b94;--color-line:#2a332d;--color-warn:#c9a86a;--color-bad:#c77b72}
-body{background:var(--color-bg);color:var(--color-ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
+@theme{--color-bg:#060807;--color-surface:#0c100e;--color-raised:#17211b;--color-accent:#98c2a4;--color-ink:#f4f6f4;--color-muted:#9aa49d;--color-line:#232d27;--color-warn:#c9a86a;--color-bad:#c77b72}
+body{background:var(--color-bg);color:var(--color-ink);font-family:"Manrope Variable",ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
 :focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-.panel{background:var(--color-surface);border:1px solid var(--color-line);border-radius:10px;padding:20px}
+.panel{background:var(--color-surface);border:1px solid var(--color-line);border-radius:20px;padding:20px}
 @layer base{input:not([type=checkbox]),select,textarea{background:var(--color-bg);border:1px solid var(--color-line);border-radius:6px;padding:8px 12px;min-width:0}}
+html{scroll-behavior:smooth}
+.glow{background:radial-gradient(60% 50% at 50% 0%,rgb(152 194 164/.18),transparent)}
+.hero-line{display:flex;justify-content:center;align-items:center;gap:.35em;flex-wrap:wrap}
+.pill{display:inline-block;width:1.5em;height:.75em;border:2px solid var(--color-accent);border-radius:99px;background:linear-gradient(90deg,var(--color-raised),transparent)}
+.serif{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:var(--color-accent)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 80% 0%,rgb(152 194 164/.14),transparent)}
+.panel{background:linear-gradient(160deg,#111613,#0a0d0b);transition:border-color .25s,box-shadow .25s,transform .25s}
+a.panel:hover{border-color:#3d5a47;box-shadow:0 12px 40px -16px rgb(152 194 164/.35);transform:translateY(-3px)}
+h1,h2,h3{font-family:"Jost Variable",sans-serif}
+.promo{font-family:Cayento,"Lilita One",sans-serif;font-weight:400;letter-spacing:.01em}
+button,nav{font-family:"Manrope Variable",sans-serif}
+nav,button{font-family:"ITC Avant Garde Gothic","Jost Variable",sans-serif}
+.script{font-family:Symphony,"Great Vibes",cursive;text-transform:none;color:var(--color-accent)}
+progress{appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--color-raised);display:block}
+progress::-webkit-progress-bar{background:var(--color-raised)}
+progress::-webkit-progress-value{background:var(--color-accent);border-radius:99px}
+progress::-moz-progress-bar{background:var(--color-accent)}
