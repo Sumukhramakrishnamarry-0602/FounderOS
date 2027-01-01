@@ -32,3 +32,7 @@ export function finishStep(f: Flow, output: { agent: string; text: string } | nu
   const done = f.done + 1;
   return note({ ...f, done, outputs: output ? [...(f.outputs ?? []), output] : f.outputs }, done >= steps.length ? "REVIEW" : "RUNNING", `${steps[f.done][0]}: ${steps[f.done][1]} finished`);
 }
+
+// The only external action: posting the report to Slack, after approval.
+export const shareToSlack = (f: Flow) =>
+  api("slack/send", "POST", { text: [f.objective, ...(f.outputs ?? []).map((o) => `${o.agent}:\n${o.text}`)].join("\n\n").slice(0, 3000), approved: true });

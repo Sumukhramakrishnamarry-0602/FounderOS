@@ -20,7 +20,7 @@ export default function CommandCenter() {
     try {
       const raw: Chat[] = JSON.parse(localStorage.getItem(KEY) ?? "[]");
       // A run interrupted by leaving the page is shown as cancelled.
-      setChats(raw.map((c) => ({ ...c, turns: c.turns.map((t) => (t.status === "running" ? { ...t, status: "cancelled" } : t)) })));
+      setChats(raw.map((c) => ({ ...c, turns: c.turns.filter((t) => !t.report?.title.startsWith("Sample outline")) })).filter((c) => c.turns.length).map((c) => ({ ...c, turns: c.turns.map((t) => (t.status === "running" ? { ...t, status: "cancelled" } : t)) })));
       setActive(raw[0]?.id ?? null);
       setLoaded(true);
       const pending = sessionStorage.getItem("pendingObjective");

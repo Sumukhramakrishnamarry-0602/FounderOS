@@ -22,3 +22,10 @@ def test_ai_and_send_need_owner_and_approval(monkeypatch):
     monkeypatch.setattr("app.connect.ask", lambda *_: "line")
     assert c.post("/api/v1/ai/run", json=body).json() == {"text": "line"}
     assert c.post("/api/v1/slack/send", json={"text": "hi"}).status_code == 422
+
+def test_agent_chat(monkeypatch):
+    c = TestClient(app)
+    c.post("/api/v1/auth/register", json={"email": "chat@x.com", "password": "password123", "name": "n", "company": "c"})
+    monkeypatch.setenv("OWNER_EMAIL", "chat@x.com")
+    monkeypatch.setattr("app.connect.ask", lambda *_: "hello")
+    assert c.post("/api/v1/ai/chat", json={"agent": "Sales", "message": "hi"}).json() == {"text": "hello"}

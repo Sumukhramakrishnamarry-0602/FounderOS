@@ -4,7 +4,7 @@ import { agentDefs } from "@/services/agents";
 export default function Agents() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <div><h1 className="text-2xl font-semibold">My Agents</h1><p className="text-muted">Demo mode: agents do not run yet.</p></div>
+      <div><h1 className="text-2xl font-semibold">My Agents</h1><p className="text-muted">Open an agent to chat with it.</p></div>
       <div className="grid gap-4 md:grid-cols-2">
         {agentDefs.map((a) => (
           <Link key={a.id} href={`/dashboard/agents/${a.id}`} className="panel block hover:border-accent">

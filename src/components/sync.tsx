@@ -8,7 +8,7 @@ const hash = (v: string) => { let h = 0; for (let i = 0; i < v.length; i++) h = 
 const synced = (): { owner?: string; keys: Record<string, string> } => { try { return JSON.parse(localStorage.getItem("sync.state") ?? "") ; } catch { return { keys: {} }; } };
 
 export default function Sync({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<"loading" | "user" | "demo">("loading");
+  const [state, setState] = useState<"loading" | "user" | "offline">("loading");
   const [error, setError] = useState("");
   const sent = useRef(new Map<string, string>());
   const flush = async () => {
@@ -49,7 +49,10 @@ export default function Sync({ children }: { children: React.ReactNode }) {
           busy = false;
         }, 1000);
         setState("user");
-      } catch { if (!stopped) setState("demo"); }
+      } catch (e) {
+        if ((e as { status?: number }).status === 401) location.href = "/login";
+        else if (!stopped) setState("offline");
+      }
     })();
     return () => { stopped = true; clearInterval(timer); };
   }, []);
@@ -58,8 +61,9 @@ export default function Sync({ children }: { children: React.ReactNode }) {
     catch { setError("Could not sign out. Check the backend."); }
   }
   if (state === "loading") return <p className="text-muted">Loading your workspace…</p>;
+  if (state === "offline") return <p className="text-warn">Cannot reach the server. Start the backend, then refresh.</p>;
   return <>
-    <p className="mb-3 text-right text-xs text-muted">{state === "user" ? <button onClick={signOut} className="underline">Sign out</button> : <a href="/login" className="underline">Demo mode (saved in this browser only). Sign in</a>} <span className="text-warn">{error}</span></p>
+    <p className="mb-3 text-right text-xs text-muted"><button onClick={signOut} className="underline">Sign out</button> <span className="text-warn">{error}</span></p>
     {children}
   </>;
 }

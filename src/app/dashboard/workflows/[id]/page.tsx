@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { finishStep, load, note, runStep, steps, store, type Flow, type State } from "@/services/workflows";
+import { finishStep, load, note, runStep, shareToSlack, steps, store, type Flow, type State } from "@/services/workflows";
 
 export default function WorkflowDetail() {
   const { id } = useParams<{ id: string }>();
@@ -59,13 +59,13 @@ export default function WorkflowDetail() {
           {flow.outputs?.map((o) => <div key={o.agent}><h3 className="text-sm text-accent">{o.agent} Agent</h3><p className="whitespace-pre-wrap break-words text-sm">{o.text}</p></div>)}
           {s === "REVIEW" && <div className="flex flex-wrap gap-2">
             {button("Accept report", "COMPLETED", "Report accepted, no external action", true)}
-            {button("Request publishing", "WAITING_FOR_APPROVAL", "Approval requested to publish the plan")}
+            {button("Request Slack share", "WAITING_FOR_APPROVAL", "Approval requested to share on Slack")}
           </div>}
           {s === "WAITING_FOR_APPROVAL" && <div className="space-y-2 text-sm">
-            <p><b>Action:</b> publish the marketing plan.<br /><b>Requested by:</b> Marketing Agent.<br /><b>Reason:</b> demonstrate the approval step.<br /><b>Expected outcome:</b> nothing is published in this demo.</p>
+            <p><b>Action:</b> post this report to your Slack channel (long reports are shortened).<br /><b>Requested by:</b> you.<br /><b>Expected outcome:</b> everyone in that channel can read it.</p>
             <div className="flex gap-2">
-              {button("Approve", "COMPLETED", "Publishing approved (simulated, nothing published)", true)}
-              {button("Reject", "COMPLETED", "Publishing rejected")}
+              <button className="rounded-md bg-accent px-4 py-2 text-bg" onClick={() => shareToSlack(flow).then(() => { setError(""); setFlow(note(flow, "COMPLETED", "Approved and posted to Slack")); }).catch((e: Error) => setError(e.message))}>Approve and post</button>
+              {button("Reject", "COMPLETED", "Slack share rejected")}
             </div>
           </div>}
         </section>
