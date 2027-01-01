@@ -1,9 +1,10 @@
-// SIMULATED workflow engine stored in the browser. The backend will own this later.
+import { api } from "@/services/api";
+// Workflow state saved per user. Agent steps call the backend AI.
 export type State = "CREATED" | "PLANNING" | "RUNNING" | "REVIEW" | "WAITING_FOR_APPROVAL" | "COMPLETED" | "FAILED" | "CANCELLED";
-export type Flow = { id: string; objective: string; state: State; done: number; log: string[] };
+export type Flow = { id: string; objective: string; state: State; done: number; log: string[]; outputs?: { agent: string; text: string }[] };
 
 export const steps = [
-  ["Orchestrator", "Create the task plan"], ["Research", "Research the market"], ["Research", "Analyse competitors"],
+  ["Orchestrator", "Create the task plan"], ["Research", "Research market and competitors"],
   ["Strategy", "Identify opportunities"], ["Marketing", "Prepare a marketing plan"], ["Orchestrator", "Combine results"],
 ] as const;
 
@@ -18,10 +19,16 @@ export const store = (flows: Flow[]) => localStorage.setItem(KEY, JSON.stringify
 export const note = (f: Flow, state: State, text: string): Flow =>
   ({ ...f, state, log: [...f.log, `${new Date().toLocaleTimeString()}: ${text}`] });
 
-export function advance(f: Flow): Flow {
-  if (f.state !== "PLANNING" && f.state !== "RUNNING") return f;
-  if (f.done === 1 && f.objective.toLowerCase().includes("simulate error")) return note(f, "FAILED", "Simulated failure in market research");
+export async function runStep(f: Flow): Promise<{ agent: string; text: string } | null> {
+  const [agent] = steps[f.done];
+  if (agent === "Orchestrator") return null;
+  const memory = (localStorage.getItem("founderos.memory") ?? "").slice(0, 5000);
+  const context = [memory, ...(f.outputs ?? []).map((o) => `${o.agent}: ${o.text}`)].join("\n").slice(-11000);
+  const { text }: { text: string } = await api("ai/run", "POST", { agent, objective: f.objective, context });
+  return { agent, text };
+}
+
+export function finishStep(f: Flow, output: { agent: string; text: string } | null): Flow {
   const done = f.done + 1;
-  const next = done === steps.length ? "REVIEW" : "RUNNING";
-  return note({ ...f, done }, next, `${steps[f.done][0]}: ${steps[f.done][1]} (simulated)`);
+  return note({ ...f, done, outputs: output ? [...(f.outputs ?? []), output] : f.outputs }, done >= steps.length ? "REVIEW" : "RUNNING", `${steps[f.done][0]}: ${steps[f.done][1]} finished`);
 }

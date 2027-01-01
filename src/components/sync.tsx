@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { api, clearLocal, localKeys } from "@/services/api";
 
 // Signed in: loads your data from the server, then saves changes back every second.
+const hash = (v: string) => { let h = 0; for (let i = 0; i < v.length; i++) h = (Math.imul(h, 31) + v.charCodeAt(i)) | 0; return `${v.length}:${h}`; };
+// Remembers what reached the server, so unsent changes survive a reload.
+const synced = (): { owner?: string; keys: Record<string, string> } => { try { return JSON.parse(localStorage.getItem("sync.state") ?? "") ; } catch { return { keys: {} }; } };
+
 export default function Sync({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<"loading" | "user" | "demo">("loading");
   const [error, setError] = useState("");
@@ -13,6 +17,9 @@ export default function Sync({ children }: { children: React.ReactNode }) {
       if (sent.current.get(k) === v) continue;
       await api(`data/${k}`, "PUT", { value: v });
       sent.current.set(k, v);
+      const state = synced();
+      state.keys[k] = hash(v);
+      localStorage.setItem("sync.state", JSON.stringify(state));
     }
   };
   useEffect(() => {
@@ -23,8 +30,16 @@ export default function Sync({ children }: { children: React.ReactNode }) {
         const me = await api("auth/me");
         const data: Record<string, string> = await api("data");
         if (stopped) return;
-        clearLocal();
-        Object.entries(data).forEach(([k, v]) => { localStorage.setItem(k, v); sent.current.set(k, v); });
+        const before = synced();
+        const unsent = before.owner === me.email ? localKeys().filter((k) => hash(localStorage.getItem(k)!) !== before.keys[k]) : [];
+        localKeys().filter((k) => !unsent.includes(k)).forEach((k) => localStorage.removeItem(k));
+        const keys: Record<string, string> = {};
+        Object.entries(data).forEach(([k, v]) => {
+          keys[k] = hash(v);
+          sent.current.set(k, v);
+          if (!unsent.includes(k)) localStorage.setItem(k, v);
+        });
+        localStorage.setItem("sync.state", JSON.stringify({ owner: me.email, keys }));
         if (!data["founderos.settings"]) localStorage.setItem("founderos.settings", JSON.stringify({ name: me.name, company: me.company, tone: "Concise", notify: true }));
         let busy = false;
         timer = setInterval(async () => {
@@ -39,7 +54,7 @@ export default function Sync({ children }: { children: React.ReactNode }) {
     return () => { stopped = true; clearInterval(timer); };
   }, []);
   async function signOut() {
-    try { await flush(); await api("auth/logout", "POST"); clearLocal(); location.href = "/login"; }
+    try { await flush(); await api("auth/logout", "POST"); clearLocal(); localStorage.removeItem("sync.state"); location.href = "/login"; }
     catch { setError("Could not sign out. Check the backend."); }
   }
   if (state === "loading") return <p className="text-muted">Loading your workspace…</p>;

@@ -22,7 +22,7 @@ export default function Workflows() {
   const shown = flows?.filter((f) => f.objective.toLowerCase().includes(query.toLowerCase())) ?? [];
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div><h1 className="text-2xl font-semibold">Workflows</h1><p className="text-muted">Simulation: no agents or AI models run.</p></div>
+      <div><h1 className="text-2xl font-semibold">Workflows</h1><p className="text-muted">Your AI agents work through each objective. You review the result.</p></div>
       <form onSubmit={create} className="panel space-y-3">
         <label htmlFor="obj" className="font-medium">New Business Growth Research</label>
         <div className="flex gap-2 max-sm:flex-col">

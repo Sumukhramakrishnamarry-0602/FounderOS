@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStored } from "@/hooks/use-stored";
 import type { Report } from "@/services/command";
+import type { Flow } from "@/services/workflows";
 import { agentFor, tabs, type Tab } from "@/services/reports";
 
 type Chat = { turns: { id: string; report?: Report }[] };
@@ -14,9 +15,13 @@ export default function Growth() {
   const [chats, , chatError] = useStored<Chat[]>("founderos.chats", []);
   const [saved, save, saveError] = useStored<string[]>("founderos.savedReports", []);
 
+  const [flows] = useStored<Flow[]>("founderos.workflows", []);
+  const fromFlows = [...flows].reverse().map((f) => ({ id: f.id, report: { title: f.objective, sections: (f.outputs ?? []).map((o) => ({ agent: o.agent, points: o.text.split("\n").filter(Boolean) })) } }));
+
   const q = query.trim().toLowerCase();
   const shown = chats
     .flatMap((c) => c.turns)
+    .concat(fromFlows)
     .flatMap((t) => {
       // Skip the old mock outlines.
       if (!t.report || t.report.title.startsWith("Sample outline")) return [];
@@ -28,7 +33,7 @@ export default function Growth() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div><h1 className="text-2xl font-semibold">Growth Hub</h1><p className="text-sm text-muted">AI drafts from your Command Center runs. Check facts before using them. <span className="text-warn">{chatError || saveError}</span></p></div>
+      <div><h1 className="text-2xl font-semibold">Growth Hub</h1><p className="text-sm text-muted">AI drafts from your Command Center and workflow runs. Check facts before using them. <span className="text-warn">{chatError || saveError}</span></p></div>
       <div className="flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm ${tab === t ? "border-accent text-accent" : "border-transparent text-muted"}`}>{t}</button>)}
       </div>
