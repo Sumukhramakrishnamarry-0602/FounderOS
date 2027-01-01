@@ -92,3 +92,6 @@ def write(key: str, body: Value, user=Depends(current)):
         db.execute(delete(records).where(records.c.user_id == user.id, records.c.key == key))
         db.execute(insert(records).values(user_id=user.id, key=key, value=text))
     return {"ok": True}
+
+from app.connect import build
+app.include_router(build(current))

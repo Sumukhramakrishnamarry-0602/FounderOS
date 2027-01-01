@@ -52,8 +52,8 @@ export default function CommandCenter() {
           : e.type === "text" ? { ...t, reply: t.reply + e.chunk }
           : { ...t, report: e.report, status: "done", step: steps.length });
       }
-    } catch {
-      patch(chatId, turn.id, (t) => ({ ...t, status: controller.signal.aborted ? "cancelled" : "failed" }));
+    } catch (err) {
+      patch(chatId, turn.id, (t) => ({ ...t, reply: controller.signal.aborted ? t.reply : (err as Error).message, status: controller.signal.aborted ? "cancelled" : "failed" }));
     } finally { abort.current = null; setBusy(false); }
   }
 
@@ -70,8 +70,8 @@ export default function CommandCenter() {
           </select>
           <button disabled={busy} onClick={() => setActive(null)} className="rounded-md border border-accent px-3 py-2 text-sm text-accent disabled:opacity-40">New</button>
         </div>
-        <p className="text-sm text-warn">Mock mode: no agents or AI models run. {warning}</p>
-        {!chat && <p className="panel text-muted">Give FounderOS an objective to start. Include “simulate error” to see the failure state.</p>}
+        <p className="text-sm text-warn">Uses your AI provider. Each run makes three requests and may cost money. {warning}</p>
+        {!chat && <p className="panel text-muted">Give FounderOS an objective to start.</p>}
         <div aria-live="polite" className="space-y-5">
           {chat?.turns.map((t) => (
             <article key={t.id} className="space-y-3">
@@ -83,7 +83,7 @@ export default function CommandCenter() {
               {t.report && (
                 <div className="panel space-y-3">
                   <h2 className="break-words font-medium">{t.report.title}</h2>
-                  {t.report.sections.map((s) => <div key={s.agent}><h3 className="text-sm text-accent">{s.agent}</h3><ul className="list-disc pl-5 text-sm">{s.points.map((p) => <li key={p}>{p}</li>)}</ul></div>)}
+                  {t.report.sections.map((s) => <div key={s.agent}><h3 className="text-sm text-accent">{s.agent}</h3><div className="text-sm">{s.points.map((p, i) => <p key={i}>{p}</p>)}</div></div>)}
                   <button aria-pressed={!!t.saved} onClick={() => patch(chat.id, t.id, (x) => ({ ...x, saved: !x.saved }))} className="rounded-md border border-line px-3 py-1 text-sm">{t.saved ? "Saved (click to unsave)" : "Save result"}</button>
                 </div>
               )}
